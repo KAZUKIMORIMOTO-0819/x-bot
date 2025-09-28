@@ -8,7 +8,7 @@ import random
 import sys
 import time
 from pathlib import Path
-from typing import Tuple
+from typing import Any, Tuple
 
 import tweepy
 from dotenv import load_dotenv
@@ -18,6 +18,7 @@ DEFAULT_MAX_DELAY_MINUTES = 180
 DEFAULT_POSTS_FILE = Path("data/posts.json")
 RETRY_DELAY_SECONDS = 600  # 10 分
 TWEET_CHAR_LIMIT = 280
+POST_TEXT_KEYS = ("post", "text", "content", "body", "message")
 
 
 class ConfigurationError(Exception):
@@ -71,11 +72,23 @@ def initialise_client(credentials: dict[str, str]) -> tweepy.Client:
     return client
 
 
+def _extract_text_from_mapping(data: dict[str, Any]) -> str:
+    for key in POST_TEXT_KEYS:
+        value = data.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    # Backwards compatibility: look for first str value
+    for value in data.values():
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    return ""
+
+
 def _normalise_entry(entry: object, index: int) -> Tuple[str, str] | None:
     if isinstance(entry, str):
         text = entry.strip()
     elif isinstance(entry, dict):
-        text = str(entry.get("post", "")).strip()
+        text = _extract_text_from_mapping(entry)
     else:
         logging.warning("Skipping unsupported JSON entry at index %d", index)
         return None

@@ -54,3 +54,17 @@ python main.py
 ## 運用のヒント
 - 投稿ファイルは UTF-8 で保存してください。
 - 長時間稼働させる場合は、プロセス監視ツール(systemd, launchd, pm2 など)で常駐化するのがおすすめです。
+## 投稿の並び替え・統合
+`python shuffle_posts.py` を実行すると、`data` 配下のJSONファイルをすべて読み込み、投稿をランダムに並び替えたうえで単一のJSONファイルに統合します。処理済みのファイルは `data/archive/<timestamp>/` に退避します。
+
+```bash
+python shuffle_posts.py --seed 123  # seedは任意
+```
+
+- `--dry-run` で実際の書き込みや退避なしに内容を確認できます
+- `--output` で出力先ファイルを変更できます (既定: `data/posts.json`)
+- `--archive-dir` で退避先を変更できます (既定: `data/archive`)
+- `--seed` を指定すると再現性のある順番になります
+
+
+
